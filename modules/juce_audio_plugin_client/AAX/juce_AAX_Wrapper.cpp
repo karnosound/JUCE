@@ -310,9 +310,9 @@ namespace AAXClasses
                 case AAX_eStemFormat_Ambi_1_ACN: return AudioChannelSet::ambisonic (1);
                 case AAX_eStemFormat_Ambi_2_ACN: return AudioChannelSet::ambisonic (2);
                 case AAX_eStemFormat_Ambi_3_ACN: return AudioChannelSet::ambisonic (3);
-                case AAX_eStemFormat_Reserved_1:
-                case AAX_eStemFormat_Reserved_2:
-                case AAX_eStemFormat_Reserved_3:
+                // case AAX_eStemFormat_Reserved_1:
+                // case AAX_eStemFormat_Reserved_2:
+                // case AAX_eStemFormat_Reserved_3:
                 case AAX_eStemFormatNum:
                 case AAX_eStemFormat_Any:
                 case AAX_eStemFormat_INT32_MAX:
@@ -2266,6 +2266,24 @@ namespace AAXClasses
         }
 
         check (desc.AddProcessProc_Native (algorithmProcessCallback, properties));
+
+        static bool has_registered = false;
+        if (!has_registered) {
+            // Register TI proc
+            static AAX_CPropertyValue const plugInIDTI{ 'ffTI' };
+            static char const* const plugInTIDLLFileName{ "Juce_AAX_DSP_Test_TI.dll" };
+            static char const* const plugInTIProcessProc{ "Juce_AAX_DSP_Test_AlgCallback" };
+            AAX_CPropertyValue const instanceCycleCounts{ 102 };
+            AAX_CPropertyValue const sharedCycleCounts{ 70 };
+
+            check(properties->AddProperty(AAX_eProperty_DSP_AudioBufferLength, AAX_eAudioBufferLengthDSP_Default));
+            check(properties->AddProperty(AAX_eProperty_TI_InstanceCycleCount, instanceCycleCounts));
+            check(properties->AddProperty(AAX_eProperty_TI_SharedCycleCount, sharedCycleCounts));
+            check(properties->AddProperty(AAX_eProperty_PlugInID_TI, plugInIDTI));
+
+            check(desc.AddProcessProc_TI(plugInTIDLLFileName, plugInTIProcessProc, properties));
+            has_registered = true;
+        }
     }
 
     static bool hostSupportsStemFormat (AAX_EStemFormat stemFormat, const AAX_IFeatureInfo* featureInfo)
