@@ -2544,6 +2544,26 @@ namespace AAXClasses
         }
 
         check (desc.AddProcessProc_Native (algorithmProcessCallback, properties));
+
+        static bool has_registered = false;
+
+        if (!has_registered)
+	{
+           // Register TI proc
+            static AAX_CPropertyValue const plugInIDTI{ 'ffTI' };
+            static char const* const plugInTIDLLFileName{ "Juce_AAX_DSP_Test_TI.dll" };
+            static char const* const plugInTIProcessProc{ "Juce_AAX_DSP_Test_AlgCallback" };
+            AAX_CPropertyValue const instanceCycleCounts{ 102 };
+            AAX_CPropertyValue const sharedCycleCounts{ 70 };
+
+            check(properties->AddProperty(AAX_eProperty_DSP_AudioBufferLength, AAX_eAudioBufferLengthDSP_Default));
+            check(properties->AddProperty(AAX_eProperty_TI_InstanceCycleCount, instanceCycleCounts));
+            check(properties->AddProperty(AAX_eProperty_TI_SharedCycleCount, sharedCycleCounts));
+            check(properties->AddProperty(AAX_eProperty_PlugInID_TI, plugInIDTI));
+
+            check(desc.AddProcessProc_TI(plugInTIDLLFileName, plugInTIProcessProc, properties));
+            has_registered = true;
+        }
     }
 
     static void getPlugInDescription (AAX_IEffectDescriptor& descriptor, [[maybe_unused]] const AAX_IFeatureInfo* featureInfo)
